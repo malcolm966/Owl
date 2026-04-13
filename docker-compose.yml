@@ -1,0 +1,49 @@
+version: "3.8"
+
+# 监控平台基础设施：SkyWalking OAP + UI + Grafana
+# 演示应用见 demo-app/docker-compose.yml
+
+services:
+
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.7.0
+    container_name: skywalking-oap
+    ports:
+      - "11800:11800"   # gRPC - Java Agent 上报
+      - "12800:12800"   # HTTP - REST API / JS Agent 上报
+    environment:
+      SW_STORAGE: h2    # 开发用内存存储，生产环境换 elasticsearch
+    healthcheck:
+      test: ["CMD", "bash", "-c", "cat < /dev/null > /dev/tcp/localhost/11800"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  skywalking-ui:
+    image: apache/skywalking-ui:9.7.0
+    container_name: skywalking-ui
+    ports:
+      - "8080:8080"     # SkyWalking 原生 UI
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+    depends_on:
+      skywalking-oap:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: grafana
+    ports:
+      - "3000:3000"     # Grafana Web UI
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_INSTALL_PLUGINS: apache-skywalking-datasource
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      skywalking-oap:
+        condition: service_healthy
+
+volumes:
+  grafana-data:

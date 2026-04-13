@@ -1,0 +1,33 @@
+version: "3.8"
+
+# 演示应用：Spring Boot 后端 + JS 前端
+# 依赖根目录 docker-compose.yml 已启动
+
+services:
+
+  demo-backend:
+    build: ./backend
+    container_name: demo-backend
+    ports:
+      - "8088:8088"
+    environment:
+      SW_AGENT_NAME: demo-backend
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: skywalking-oap:11800
+    networks:
+      - default
+      - owl_default   # 连接到监控平台网络
+
+  demo-frontend:
+    build: ./frontend
+    container_name: demo-frontend
+    ports:
+      - "5173:80"
+    environment:
+      VITE_SW_COLLECTOR: http://localhost:12800
+      VITE_API_BASE_URL: http://localhost:8088
+    depends_on:
+      - demo-backend
+
+networks:
+  owl_default:
+    external: true    # 引用根目录 docker-compose 创建的网络

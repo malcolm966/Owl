@@ -1,0 +1,9 @@
+apiVersion: 1
+
+datasources:
+  - name: SkyWalking
+    type: apache-skywalking-datasource
+    access: proxy
+    url: http://skywalking-oap:12800
+    isDefault: true
+    editable: false

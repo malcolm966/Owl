@@ -1,0 +1,37 @@
+# SkyWalking 告警规则配置
+# 文档: https://skywalking.apache.org/docs/main/latest/en/setup/backend/backend-alarm/
+
+rules:
+  # 服务平均响应时间超过 1 秒，持续 3 分钟
+  service_resp_time_rule:
+    metrics-name: service_resp_time
+    op: ">"
+    threshold: 1000
+    period: 10
+    count: 3
+    silence-period: 5
+    message: "服务 {name} 平均响应时间超过 1s"
+
+  # 服务错误率超过 5%，持续 5 分钟
+  service_error_rate_rule:
+    metrics-name: service_sla
+    op: "<"
+    threshold: 9500  # 95% SLA
+    period: 10
+    count: 5
+    silence-period: 5
+    message: "服务 {name} 错误率超过 5%（SLA 低于 95%）"
+
+  # 端点平均响应时间超过 2 秒
+  endpoint_resp_time_rule:
+    metrics-name: endpoint_resp_time
+    threshold: 2000
+    op: ">"
+    period: 10
+    count: 3
+    silence-period: 5
+    message: "端点 {name} 平均响应时间超过 2s"
+
+webhooks:
+  # 配置 Webhook 地址（如企业微信机器人、钉钉等）
+  # - https://your-webhook-url
